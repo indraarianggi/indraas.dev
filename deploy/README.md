@@ -9,8 +9,8 @@ flowchart LR
   artifact --> deploy[deploy job]
   deploy -->|"cloudflared access ssh"| access{Cloudflare Access<br/>service token}
   access --> sshd[sshd on the server]
-  sshd --> rrsync["rrsync -wo<br/>/srv/indraarianggi.xyz/site"]
-  rrsync --> files[/srv/indraarianggi.xyz/site/]
+  sshd --> rrsync["rrsync -wo<br/>/srv/indraas.dev/site"]
+  rrsync --> files[/srv/indraas.dev/site/]
   files --> proxy["server reverse proxy<br/>serves the directory read-only"]
   proxy --> tunnel[cloudflared tunnel]
   tunnel --> visitors[visitors]
@@ -23,7 +23,7 @@ flowchart LR
 
 The server itself (OS, Docker, the shared reverse proxy, and the tunnel) is provisioned outside this repository and hosts other projects as well. This document covers only what this site needs from it: the contract below, the GitHub configuration, and how deploys behave.
 
-Paths used throughout: site directory `/srv/indraarianggi.xyz/site`, deploy user `deploy`, deploy hostname `ssh.indraarianggi.xyz`, public origin `https://indraarianggi.xyz`.
+Paths used throughout: site directory `/srv/indraas.dev/site`, deploy user `deploy`, deploy hostname `ssh.indraarianggi.xyz`, public origin `https://indraarianggi.xyz`.
 
 ## 1. Server contract
 
@@ -61,7 +61,7 @@ The service token authenticates the runner to Cloudflare. SSH authentication sti
 
 ```bash
 # on the server
-sudo install -d -m 0755 -o deploy -g deploy /srv/indraarianggi.xyz /srv/indraarianggi.xyz/site
+sudo install -d -m 0755 -o deploy -g deploy /srv/indraarianggi.xyz /srv/indraas.dev/site
 command -v rrsync      # must print /usr/bin/rrsync
 ```
 
@@ -76,7 +76,7 @@ Append the public half on the server with a forced command, so the key can only 
 
 ```bash
 # on the server
-line="command=\"/usr/bin/rrsync -wo /srv/indraarianggi.xyz/site\",no-agent-forwarding,no-port-forwarding,no-pty,no-user-rc,no-X11-forwarding $(cat /tmp/deploy_indraarianggi_xyz.pub)"
+line="command=\"/usr/bin/rrsync -wo /srv/indraas.dev/site\",no-agent-forwarding,no-port-forwarding,no-pty,no-user-rc,no-X11-forwarding $(cat /tmp/deploy_indraarianggi_xyz.pub)"
 printf '%s\n' "$line" | sudo tee -a /home/deploy/.ssh/authorized_keys > /dev/null
 rm /tmp/deploy_indraarianggi_xyz.pub
 ```
@@ -97,7 +97,7 @@ Do not forward port 22 from the router. The tunnel is the only intended path in.
 
 ### Serving the directory
 
-The reverse proxy must serve `/srv/indraarianggi.xyz/site` read-only with these behaviors, all of which the workflow's verification step depends on:
+The reverse proxy must serve `/srv/indraas.dev/site` read-only with these behaviors, all of which the workflow's verification step depends on:
 
 - Unknown paths return status `404` with the body of `404.html`.
 - Content-hashed files under `/_astro/` are cached as immutable; everything else (HTML, feed, sitemap) revalidates after every deploy.
@@ -108,7 +108,7 @@ A Caddy site block that satisfies this, for a proxy that terminates plain HTTP b
 
 ```caddyfile
 http://indraarianggi.xyz {
-	root * /srv/indraarianggi.xyz/site
+	root * /srv/indraas.dev/site
 	encode zstd gzip
 
 	# The two matchers are mutually exclusive on purpose: Caddy evaluates
@@ -186,20 +186,20 @@ Useful commands on the server:
 ```bash
 sudo journalctl -u cloudflared -f                   # tunnel status
 sudo journalctl -u ssh -n 20 --no-pager             # deploy connections and rejections
-ls -la /srv/indraarianggi.xyz/site                  # what the last deploy wrote
+ls -la /srv/indraas.dev/site                  # what the last deploy wrote
 ```
 
 ## 4. Rollback
 
 Re-run any earlier successful run from the Actions tab: the build job checks out that run's commit and rebuilds it, so the server ends up serving that revision. Push a revert commit if you would rather fix it forward in history.
 
-Note that `--delete` mirrors the build exactly, so anything placed in `/srv/indraarianggi.xyz/site` by hand is removed by the next deploy. Serve extra files from a different directory or add them to `dist/` in the build.
+Note that `--delete` mirrors the build exactly, so anything placed in `/srv/indraas.dev/site` by hand is removed by the next deploy. Serve extra files from a different directory or add them to `dist/` in the build.
 
 ## Transport constraints
 
 Two details of the deploy step are deliberate, and both were verified against the real `rrsync` script:
 
-- **The destination is `/`, not `/srv/indraarianggi.xyz/site`.** `rrsync` roots the transfer at the restricted directory, so `/` is the site root. Passing the absolute host path makes `rrsync` re-root it *inside* the tree, which nests the build under `.../site/srv/indraarianggi.xyz/site` and fails because directory creation is not permitted.
+- **The destination is `/`, not `/srv/indraas.dev/site`.** `rrsync` roots the transfer at the restricted directory, so `/` is the site root. Passing the absolute host path makes `rrsync` re-root it *inside* the tree, which nests the build under `.../site/srv/indraas.dev/site` and fails because directory creation is not permitted.
 - **No `--delay-updates`.** The option set is limited to what `rrsync` accepts, and older releases refuse anything else outright with `invalid rsync-command syntax or options`. `--recursive`, `--links`, `--times`, and `--delete` are accepted by every release checked (3.2.7 and 3.4.1); `--delay-updates` is missing from the allowlist in 3.2.3, which ships with Ubuntu 22.04.
 
 Because `--delay-updates` is unavailable, the transfer is a plain mirror rather than an atomic swap. Individual files appear and disappear as they transfer, which is imperceptible for a static personal site. A release-directory symlink scheme would be atomic but needs a remote command, which the write-only restricted key deliberately forbids.

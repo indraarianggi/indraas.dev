@@ -9,6 +9,6 @@
 # tunnels, or touch anything outside this path.
 #
 # The trailing comment identifies the key, so revoking it is one line:
-#   sudo sed -i '/deploy@indraarianggi.xyz$/d' /home/deploy/.ssh/authorized_keys
+#   sudo sed -i '/deploy@indraas.dev$/d' /home/deploy/.ssh/authorized_keys
 
-command="/usr/bin/rrsync -wo /srv/indraarianggi.xyz/site",no-agent-forwarding,no-port-forwarding,no-pty,no-user-rc,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI_REPLACE_WITH_YOUR_DEPLOY_PUBLIC_KEY deploy@indraarianggi.xyz
+command="/usr/bin/rrsync -wo /srv/indraas.dev/site",no-agent-forwarding,no-port-forwarding,no-pty,no-user-rc,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI_REPLACE_WITH_YOUR_DEPLOY_PUBLIC_KEY deploy@indraas.dev

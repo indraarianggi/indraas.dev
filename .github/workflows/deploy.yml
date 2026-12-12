@@ -33,9 +33,9 @@ permissions:
   contents: read
 
 env:
-  SITE_URL: ${{ vars.SITE_URL || 'https://indraarianggi.xyz' }}
+  SITE_URL: ${{ vars.SITE_URL || 'https://indraas.dev' }}
   PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
-  DEPLOY_HOST: ${{ vars.DEPLOY_HOST || 'ssh.indraarianggi.xyz' }}
+  DEPLOY_HOST: ${{ vars.DEPLOY_HOST || 'ssh.indraas.dev' }}
   DEPLOY_USER: deploy
   CLOUDFLARED_VERSION: '2026.9.1'
 

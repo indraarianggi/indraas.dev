@@ -229,7 +229,7 @@ Markdown config changes do not invalidate Astro's cached rendering of content. A
 
 `pnpm build` writes a static site to `dist/`. Any static host can serve it, as long as `SITE_URL` is set to the real origin so canonical URLs, the sitemap, `robots.txt`, and the feed are correct.
 
-Production runs on a home server at `https://indraarianggi.xyz`. Every push to `main` triggers `.github/workflows/deploy.yml`, which tests and builds on a GitHub-hosted runner, then pushes `dist/` to the server through a Cloudflare Tunnel and verifies the live site. `deploy/README.md` documents what the server must provide, the required repository secrets, rollback, and troubleshooting.
+Production runs on a home server at `https://indraas.dev`. Every push to `main` triggers `.github/workflows/deploy.yml`, which tests and builds on a GitHub-hosted runner, then pushes `dist/` to the server through a Cloudflare Tunnel and verifies the live site. `deploy/README.md` documents what the server must provide, the required repository secrets, rollback, and troubleshooting.
 
 ## Documentation
 
