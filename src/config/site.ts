@@ -99,5 +99,4 @@ export const toolkit: Tool[] = [
   { name: 'NestJS', group: 'Backend', icon: 'nestjs', brandHex: 'E0234E' },
   { name: 'Express', group: 'Backend', icon: 'express', brandHex: '0A0A0A' },
   { name: 'PostgreSQL', group: 'Backend', icon: 'postgresql', brandHex: '4169E1' },
-  { name: 'Laravel', group: 'Backend', icon: 'laravel', brandHex: 'FF2D20', learning: true },
 ];
